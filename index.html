@@ -352,6 +352,7 @@ textarea.field{min-height:84px;resize:vertical;font-size:.85em}
 }
 
 /* 历年真题：题干换行、年份筛选与个人答题提纲 */
+.exam-chapters-title{font-size:.91em;color:var(--ink2);font-weight:700;margin:24px 0 10px;padding:9px 2px 3px;border-top:1px solid var(--line)}
 #exam-year .seg{flex-wrap:wrap;margin-top:8px}
 #exam-year .seg button{min-width:68px}
 .q.exam-q{white-space:pre-line;font-size:calc(21px*var(--fs))}
@@ -1217,7 +1218,7 @@ function inScope(c, ignoreChap, st) {
   if (st.only === 'wrong' && !isWrong(S.cards[c.id])) return false;
   if (st.only === 'skipped' && !S.skipped[c.id]) return false;
   if (st.only !== 'skipped' && S.skipped[c.id]) return false;
-  // 真题独立于笔记题库：选择“全部笔记”不会混入只有题干的真题。
+  // 真题按独立题组管理，不混入笔记章节筛选。
   if (c.p === 3) {
     if (st.part !== '3') return false;
     if (st.examYear && st.examYear !== 'all' && String(c.year) !== st.examYear) return false;
@@ -1411,7 +1412,7 @@ function setTab(name) {
 $('#nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setTab(b.dataset.tab); });
 
 function chapStats(sub, isT, ch) {
-  const cs = C.filter(c => c.sub === sub && c.ch === ch && (c.p === 2) === isT);
+  const cs = C.filter(c => c.sub === sub && c.ch === ch && (sub === 'mic' ? (ch >= 2023 ? c.p === 3 : c.p !== 3) : (c.p === 2) === isT));
   let m = 0, times = 0, wrong = 0;
   const bins = [0, 0, 0, 0]; // 未背 / 1 次 / 2 次 / 3 次及以上
   for (const c of cs) {
@@ -1428,12 +1429,14 @@ function renderChapters() {
   const mic = S.set.subj === 'mic';
   $('#chsrc-seg').innerHTML = mic ? '' : seg('chsrc', [['hb','背诵手册（17 章）'],['sm','小题狂背（33 专题）']]);
   const isT = !mic && S.set.chsrc === 'sm', out = [];
-  const list = mic ? [0,1,2,3,4,5,6,7,8,9,10] : Array.from({length: isT ? 33 : 17}, (_, i) => i + 1);
+  const list = mic ? [0,1,2,3,4,5,6,7,8,9,10,2023,2024,2025,2026] : Array.from({length: isT ? 33 : 17}, (_, i) => i + 1);
   for (const ch of list) {
     const s = chapStats(S.set.subj, isT, ch); if (!s.n) continue;
-    const nm = mic ? MCH[ch] : (isT ? T[ch] : CH[ch]);
-    const badge = mic && ch === 0 ? '绪' : ch;
-    const k = mic ? 'm' : (isT ? 't' : 'c');
+    const isExam = mic && ch >= 2023;
+    const nm = isExam ? ch + '年真题' : mic ? MCH[ch] : (isT ? T[ch] : CH[ch]);
+    const badge = isExam ? String(ch).slice(-2) : mic && ch === 0 ? '绪' : ch;
+    const k = isExam ? 'e' : mic ? 'm' : (isT ? 't' : 'c');
+    if (isExam && ch === 2023) out.push('<h3 class="exam-chapters-title">历年真题</h3>');
     // 每题只计入一个次数区间，已背次数依次排列，未背的灰色在右侧。
     const distribution = [1, 2, 3, 0].map(level => s.bins[level]
       ? '<i class="rep-' + level + '" style="width:' + (s.bins[level] / s.n * 100).toFixed(5) + '%" aria-hidden="true"></i>'
@@ -1450,26 +1453,26 @@ $('#chlist').addEventListener('click', e => {
 
 let cs = null;   // 章节弹窗里的临时选择
 function csScope(extra) {
-  return Object.assign({}, S.set, {subj: cs.sub, only:'all', order:'seq', chaps: cs.isT ? [] : [cs.ch], topics: cs.isT ? [cs.ch] : [], part: cs.isT ? '2' : cs.part, sect: cs.sect}, extra || {});
+  return Object.assign({}, S.set, {subj: cs.sub, only:'all', order:'seq', chaps: cs.isT || cs.isExam ? [] : [cs.ch], topics: cs.isT ? [cs.ch] : [], part: cs.isT ? '2' : cs.part, sect: cs.sect, examYear: cs.isExam ? String(cs.ch) : 'all', examKind: cs.isExam ? cs.examKind : 'all'}, extra || {});
 }
 function csSeg(key, opts, val) {
   return '<div class="seg" role="group" data-cs="' + key + '">' + opts.map(o => '<button type="button" data-v="' + o[0] + '" aria-pressed="' + (String(val) === String(o[0])) + '">' + o[1] + '</button>').join('') + '</div>';
 }
 function openChapter(kind, ch) {
-  const isT = kind === 't';
-  cs = {isT, ch, sub: kind === 'm' ? 'mic' : 'bio', part:'hb', sect:'all'};
+  const isT = kind === 't', isExam = kind === 'e';
+  cs = {isT, isExam, ch, sub: kind === 'm' || isExam ? 'mic' : 'bio', part:isExam ? '3' : 'hb', sect:'all', examKind:'all'};
   renderCSheet(); $('#csheet').hidden = false;
 }
 function renderCSheet() {
   const sc = csScope(), P = pool(sc);
   const pending = P.filter(c => reps(c.id) === 0).length;
   const wrong = P.filter(c => isWrong(S.cards[c.id])).length;
-  $('#cs-title').textContent = cs.sub === 'mic' ? MCH[cs.ch] : (cs.isT ? '专题 ' + cs.ch + ' ' + T[cs.ch] : '第 ' + cs.ch + ' 章 ' + CH[cs.ch]);
+  $('#cs-title').textContent = cs.isExam ? cs.ch + '年真题' : cs.sub === 'mic' ? MCH[cs.ch] : (cs.isT ? '专题 ' + cs.ch + ' ' + T[cs.ch] : '第 ' + cs.ch + ' 章 ' + CH[cs.ch]);
   const n = S.set.csprint;
   $('#cs-body').innerHTML =
     '<div class="stats3"><div class="stat"><b>' + P.length + '</b><span>题数</span></div><div class="stat"><b>' + pending + '</b><span>没背过</span></div><div class="stat"><b>' + wrong + '</b><span>错题</span></div></div>' +
-    (cs.isT ? '' : '<div class="opt"><h4>哪部分</h4>' + csSeg('part', [['hb','全部'],['0','只必背'],['1','只选背']], cs.part) + '</div>') +
-    '<div class="opt"><h4>题型</h4>' + csSeg('sect', cs.isT ? [['all','全部'],['2','填空'],['3','判断']] : [['all','全部'],['0','名词解释'],['1','问答题']], cs.sect) + '</div>' +
+    (cs.isT || cs.isExam ? '' : '<div class="opt"><h4>哪部分</h4>' + csSeg('part', [['hb','全部'],['0','只必背'],['1','只选背']], cs.part) + '</div>') +
+    (cs.isExam ? '<div class="opt"><h4>题型</h4>' + csSeg('examKind', [['all','全部'],['short','简答 / 问答'],['essay','论述题']], cs.examKind) + '</div>' : '<div class="opt"><h4>题型</h4>' + csSeg('sect', cs.isT ? [['all','全部'],['2','填空'],['3','判断']] : [['all','全部'],['0','名词解释'],['1','问答题']], cs.sect) + '</div>') +
     '<div class="opt"><h4>这一轮背几题</h4>' + csSeg('len', [[10,'10 题'],[15,'15 题'],[30,'30 题'],[0,'整章']], n) + '</div>' +
     '<div class="actions" style="margin-top:12px">' +
     '<button class="primary" data-act="seq"' + (P.length ? '' : ' disabled') + '>按顺序背（先背没背过的）</button>' +
