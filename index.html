@@ -350,6 +350,14 @@ textarea.field{min-height:84px;resize:vertical;font-size:.85em}
   .float{animation:none;opacity:0}
   [style*="animation:mTitleIn"],[style*="animation:mSubIn"]{animation:none;opacity:1}
 }
+
+/* 历年真题：题干换行、年份筛选与个人答题提纲 */
+#exam-year .seg{flex-wrap:wrap;margin-top:8px}
+#exam-year .seg button{min-width:68px}
+.q.exam-q{white-space:pre-line;font-size:calc(21px*var(--fs))}
+.exam-note{display:block;margin:12px 0 8px;font-size:.9em;font-weight:700;color:var(--ink2)}
+#exam-draft{width:100%;min-height:154px;resize:vertical;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);padding:12px;font:inherit;line-height:1.7}
+#exam-year .src{margin:8px 2px 0}
 </style>
 </head>
 <body>
@@ -381,6 +389,7 @@ textarea.field{min-height:84px;resize:vertical;font-size:.85em}
         <h3>背哪些</h3>
         <div id="part-seg"></div>
         <div id="sect-seg"></div>
+        <div id="exam-year"></div>
         <div id="only-seg"></div>
       </div>
 
@@ -440,7 +449,7 @@ textarea.field{min-height:84px;resize:vertical;font-size:.85em}
       <p class="src" id="mhint"></p>
       <div id="dist"></div>
       <div id="forecast"></div>
-      <p class="src">题目来自《求臻 2027 生物化学背诵手册（简洁版）》《生物化学小题狂背》（填空、判断）和《微生物学背诵笔记》。两科的背诵进度、用时、统计完全分开，都只保存在这台设备的浏览器里。</p>
+      <p class="src">题目来自《求臻 2027 生物化学背诵手册（简洁版）》《生物化学小题狂背》（填空、判断）和《微生物学背诵笔记》，以及用户整理的2023—2026年微生物学考研真题（纯题干）。两科的背诵进度、用时、统计完全分开，都只保存在这台设备的浏览器里。</p>
     </div>
 
     </div>
@@ -1035,9 +1044,17 @@ const DM = [
 [1, 10, 1, 1, "简述生物的五界系统及其特点。", [[0, "（1）原核生物界KingdomMonera：原核生物是一种无⟦1|细胞⟧核的单细胞生物，它们的细胞内没有任何带膜的细胞器。原核生物包括⟦2|细菌⟧和以前称作“蓝绿藻”的⟦1|蓝细菌⟧，是现存生物中最简单的一群，以分裂生殖繁殖后代。"], [0, "（2）原生生物界KingdomProtista：真核原生生物界（Protista）的生物都是有⟦1|细胞⟧核的，且几乎是单细胞生物，包括原生动物和藻类，以吞咽的方式吸食。"], [0, "（3）⟦1|真菌⟧界Kingdom Fungi：吸收式异养生物，是分解者，主要包括结合菌、子囊菌、担子菌。没有叶绿素和质体，寄生或腐生生活，多数真菌有⟦1|细胞壁⟧，主要成分为壳多糖绝太多数真菌由菌丝构成。"], [0, "（4）檀物界KingdomPlantae：多⟦2|细胞⟧陆生⟦1|光合⟧自养生物，是⟦2|生态⟧系统中的生产者，含叶绿体和坚固的⟦1|细胞壁⟧，能进行光合作用。"], [0, "（4）动物界KingdomAnimalia：该界成员均属真核多细胞生物，有细胞核和各种细胞器，吞咽式⟦1|异养⟧是生态系统中的消费者，包括一般能自由运动、以（复杂有机物质合成的）碳水化合物和⟦2|蛋白质⟧为食的所有生物。何谓三域学说？提出此学说的根据是什么？它目前面临何种挑战？答：（1）三域学说的定义：通过对大量⟦2|微生物⟧和其他生物进行16SrRNA和18SrRNA的寡核苷酸测序，并比较其同源性水平后，提出了一个与以往各种界级分类不同的新系统，称为三域学说。三个域指的是细菌域、⟦1|古菌⟧域和真核生物域。"], [0, "（2）提出此学说的根据通过对各种大量⟦1|微生物⟧进行16S和18SrRNA核苷酸顺序的同源性进行测定，并比较其同源性水平后，提出三域系统。"], [0, "（3）三域学说目前面临的挑战"], [1, "①16S和18SrRNA的分子进化很难代表整个基因组的分子进化；"], [1, "②已知许多真核生物的基因组和它们表达的功能蛋白更接近于⟦1|细菌⟧而非接近于古生菌等。试述核酸分析在细菌分类中应用的基本原理，应用范围和意义。（高校真题）答：（1）核酸（DNA和RNA）分析在细菌分类中应用的基本原理通过核酸分析鉴定细菌遗传型，每一种⟦2|微生物⟧都有自已特有的、稳定的DNA，即基因的成分和结构。"], [0, "（2）⟦1|核酸⟧（DNA和RNA）分析在⟦2|细菌⟧分类中的应用范围"], [1, "①DNA碱基比例的测定DNA碱基比例是指（G+C）mo⟦1|1%⟧值，简称CG比，表示DNA分子中鸟嘌呤G和胞嘧啶C所占的摩尔百分比值。"], [1, "②⟦1|核酸⟧分子杂交法按碱基的互补配对原理，用人工方法对两条不同来源单链核酸进行复性，以构建新的杂合双链核酸。"], [1, "③TRNA寡核苷酸编目一种通过分析原核或真核⟦1|细胞⟧中最稳定的rRNA寡核苷酸序列同源性程度，以确定不同生物间的亲缘关系和进化谱系的方法。rRNA甚至被称作细胞中的活化石”，用一种RNA酶水解rRNA后，可产生一系列寡核苷酸片断，如果两种或两株⟦2|微生物⟧的亲缘关系越近，则其产生的寡核苷酸片段序列也就越近。"], [1, "④⟦1|微生物⟧全基因组序列的测定对微生物的全基因组进行测序，是当前国际生命科学领域中掌握微生物全部遗传信息的最佳途径，当今所涉及的微生物种类仍以⟦2|细菌⟧为主，古生菌和真核微生物较少。"], [0, "（3）核酸（DNA和RNA）分析在⟦1|细菌⟧分类中的意义不同种⟦2|微生物⟧间基因组序列的差异程度代表着它们之间亲缘关系的远近、疏密。测定每种微生物DNA的若干代表性数据，对细菌分类和鉴定工作至关重要。"]], 0]
 ];
 const SECT = ['名词解释','问答题','填空','判断'];
-const PART = ['必背','选背','小题'];
+const PART = ['必背','选背','小题','历年真题'];
 const mk = (rows, sub) => rows.map(r => ({id:(sub === 'mic' ? 'm' : '') + r[0] + '.' + r[1] + '.' + r[2] + '.' + r[3], sub:sub, p:r[0], ch:r[1], s:r[2], no:r[3], q:r[4], a:r[5], j:r[6]}));
 const C = mk(D, 'bio').concat(mk(DM, 'mic'));
+/* 深圳大学微生物学 2023—2026 历年真题：用户提供的纯题干，非官方参考答案。
+   每一条保留年份、原题号、题型和分值；为避免将自编解析误标为标准答案，不填充解答。 */
+const EXAM_QUESTIONS = [[2023,"short",1,"三域学说的主要内容，以及它和传统的分类方法的本质区别。"],[2023,"short",2,"如何延缓培养的微生物的衰老以及菌种保藏方法有哪些。"],[2023,"short",3,"DNA 损伤会不会造成表型的改变，尽可能多的说出理由。"],[2023,"short",4,"培养基按作用分可以分为哪些，分别有什么作用。"],[2023,"short",5,"简单介绍生物被膜，以及处在这一生态系统中微生物交流的方式。举例生物被膜的作用和研究进展。"],[2023,"short",6,"简述革兰氏染色原理和步骤。"],[2023,"essay",1,"合成生物学从基因工程、代谢工程角度举例说明合成生物学对当今世界的贡献，可以从治理环境污染或者提高产物产量及效率，研发药物等方面来说。并谈谈合成生物学目前遇到的技术难题和未来前景。"],[2023,"essay",2,"初级代谢和次级代谢概念以及二者区别和联系。"],[2024,"short",3,"革兰氏阳性菌和革兰氏阴性菌的细胞壁的结构特点。"],[2024,"short",4,"硝酸盐还原菌和亚硝酸盐还原菌是什么营养类型的微生物？对生态具有什么样的作用？"],[2024,"short",5,"验证 DNA 是遗传物质的三大经典实验。"],[2024,"short",6,"大肠杆菌的生长曲线有哪几个阶段？分别有什么特点？"],[2024,"short",7,"微生物与微生物之间以及和其他生物之间的相互作用并举例。"],[2024,"short",8,"转导定义，什么是普遍性转导和局限性转导？"],[2024,"essay",1,"微生物课堂上学习了很多控制有害微生物的生长繁殖的方式，结合生活实际谈谈。"],[2024,"essay",2,"（1）抗药性是什么？细菌如何获得抗药性？\n（2）如何避免抗药性带来的安全问题。"],[2025,"short",1,"冬天松土排水对微生物的好处，结合微生物说明原理。"],[2025,"short",2,"对比分批培养，连续培养的优点。"],[2025,"short",3,"噬菌体增殖的过程。"],[2025,"short",4,"微生物之间以及微生物和其他生物之间的相互作用，并举例。"],[2025,"short",5,"为什么16S rRNA可以作为分类的分子指标。"],[2025,"essay",1,"基因工程和微生物的关系，微生物在基因工程中的应用和前景。"],[2025,"essay",2,"塑料污染，PHB可降解塑料，设计实验分离纯化鉴定PHB生产菌。"],[2026,"short",1,"培养目标微生物的分离纯化、鉴定、保藏的基本方法。"],[2026,"short",2,"按用途可以将培养基分为几类，作用及特点。"],[2026,"short",3,"谷氨酸、天冬氨酸等组成分支代谢途径，如果仅有顺序代谢有什么缺陷（4分）？如何弥补这个缺陷？具体描述累积代谢和协同代谢的工作机制（6分）？"],[2026,"short",4,"微生物生长曲线可以分为哪些时期？有什么特点？对发酵工业有什么意义？"],[2026,"essay",1,"材料：生物工程师采用大肠杆菌，将群体感应系统安装在启动子的下游，在机体炎症组织积累到一定限度时，会触发编码治疗疾病的蛋白质。\n（1）描述这种设计中群体感应的核心概念。（4分）\n（2）根据分子机制，描述如何依赖密度调控。（6分）\n（3）指出这种设计潜在的问题和解决措施。（6分）\n（4）在生物学方面和合成应用方面有什么问题。（4分）"],[2026,"essay",2,"16S rRNA 为什么能在系统分类中作为分子指标，描述其具体应用。"]];
+C.push(...EXAM_QUESTIONS.map(([year,kind,no,q]) => ({
+  id:'exam.'+year+'.'+kind+'.'+no, sub:'mic', p:3, ch:year, s:1, no, q,
+  year, kind, points:kind==='essay'?20:10,
+  a:[[0,'该题来自用户提供的历年真题纯题干版，目前没有官方参考答案。请结合教材或课堂资料核对，并在个人答题提纲中整理要点。']]
+})));
 /* 小题题库里有几道填空题，题干和答案后面粘着几十条判断题的解析（“1．正确描述：…”），
    导致很多题的答案被塞在一道题下面。这里把它们拆回独立的判断题，填空题只留第一句。 */
 (() => {
@@ -1096,9 +1113,9 @@ const C = mk(D, 'bio').concat(mk(DM, 'mic'));
     {id:c.id + 'b', sub:c.sub, p:c.p, ch:c.ch, s:c.s, no:c.no, q:a.q, a:a.rows},
     {id:c.id + 'c', sub:c.sub, p:c.p, ch:c.ch, s:c.s, no:c.no, q:b.q, a:b.rows});
 })();
-const where = c => c.sub === 'mic' ? '微生物 · ' + MCHS[c.ch] : '生化 · ' + (c.p === 2 ? '专题 ' + c.ch + ' ' + T[c.ch] : '第 ' + c.ch + ' 章 ' + CH[c.ch]);
+const where = c => c.p === 3 ? '微生物 · '+c.year+'年 · '+(c.kind === 'essay' ? '论述题' : c.year === 2026 ? '简答题' : '问答题')+' 第'+c.no+'题 · '+c.points+'分' : c.sub === 'mic' ? '微生物 · ' + MCHS[c.ch] : '生化 · ' + (c.p === 2 ? '专题 ' + c.ch + ' ' + T[c.ch] : '第 ' + c.ch + ' 章 ' + CH[c.ch]);
 const KEY = 'bio-memo-v1';
-const DEF = {subj:'bio', limit:'std', lock:3, idle:90, mode:'stage', cloze:1, only:'all', water:45, cups:8, goal:0, exam:'', awake:true, noise:'off', write:false, topics:[], autoj:true, csprint:15, chsrc:'hb', speak:false, sound:true, fx:true, fs:1, sprint:10, order:'few', part:'0', sect:'all', chaps:[], theme:'auto'};
+const DEF = {subj:'bio', limit:'std', lock:3, idle:90, mode:'stage', cloze:1, only:'all', water:45, cups:8, goal:0, exam:'', awake:true, noise:'off', write:false, topics:[], autoj:true, csprint:15, chsrc:'hb', speak:false, sound:true, fx:true, fs:1, sprint:10, order:'few', part:'0', sect:'all', examYear:'all', examKind:'all', chaps:[], theme:'auto'};
 
 const $ = (s, r=document) => r.querySelector(s);
 const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
@@ -1109,6 +1126,7 @@ let S = null;
 try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
 S = S && typeof S === 'object' ? S : {};
 S.cards = S.cards || {};
+S.examNotes = S.examNotes || {}; // 真题个人提纲；与背诵次数一起本地存储及备份
 S.log = S.log || {};
 S.stars = S.stars || {};
 S.ms = S.ms || {};
@@ -1177,9 +1195,9 @@ document.addEventListener('click', e => {
   if (!b || !b.parentElement.dataset.key) return;
   const k = b.parentElement.dataset.key;
   S.set[k] = SEGS[k][+b.dataset.i][0];
-  if (k === 'part') S.set.sect = 'all';
+  if (k === 'part') { S.set.sect = 'all'; S.set.examKind = 'all'; }
   if (k === 'subj') {
-    if (S.set.part === 'hb' || (S.set.subj === 'mic' && S.set.part === '2')) S.set.part = 'all';
+    if (S.set.part === 'hb' || (S.set.subj === 'mic' && S.set.part === '2') || (S.set.subj === 'bio' && S.set.part === '3')) S.set.part = 'all';
     if (S.set.subj === 'mic' && (S.set.sect === '2' || S.set.sect === '3')) S.set.sect = 'all';
     S.set.chaps = []; S.set.topics = [];
   }
@@ -1199,10 +1217,18 @@ function inScope(c, ignoreChap, st) {
   if (st.only === 'wrong' && !isWrong(S.cards[c.id])) return false;
   if (st.only === 'skipped' && !S.skipped[c.id]) return false;
   if (st.only !== 'skipped' && S.skipped[c.id]) return false;
-  if (st.part === 'hb') { if (c.p === 2) return false; }
-  else if (st.part !== 'all' && String(c.p) !== st.part) return false;
-  if (st.sect !== 'all' && String(c.s) !== st.sect) return false;
-  if (!ignoreChap) { const f = c.p === 2 ? st.topics : st.chaps; if (f.length && !f.includes(c.ch)) return false; }
+  // 真题独立于笔记题库：选择“全部笔记”不会混入只有题干的真题。
+  if (c.p === 3) {
+    if (st.part !== '3') return false;
+    if (st.examYear && st.examYear !== 'all' && String(c.year) !== st.examYear) return false;
+    if (st.examKind && st.examKind !== 'all' && c.kind !== st.examKind) return false;
+  } else {
+    if (st.part === '3') return false;
+    if (st.part === 'hb') { if (c.p === 2) return false; }
+    else if (st.part !== 'all' && String(c.p) !== st.part) return false;
+    if (st.sect !== 'all' && String(c.s) !== st.sect) return false;
+    if (!ignoreChap) { const f = c.p === 2 ? st.topics : st.chaps; if (f.length && !f.includes(c.ch)) return false; }
+  }
   return true;
 }
 const pool = st => C.filter(c => inScope(c, false, st));
@@ -1251,20 +1277,21 @@ function renderHome() {
   b.disabled = !total;
 
   $('#part-seg').innerHTML = seg('part', mic
-    ? [['0','高频必背'],['1','低频选背'],['all','全部']]
+    ? [['0','高频必背'],['1','低频选背'],['3','历年真题'],['all','全部笔记']]
     : [['0','手册必背'],['1','手册选背'],['2','小题狂背'],['all','全部']]);
   const PP = S.set.part;
   $('#sect-seg').innerHTML = mic
-    ? seg('sect', [['all','全部题型'],['0','名词解释'],['1','问答题']])
+    ? PP === '3' ? seg('examKind', [['all','全部题型'],['short','简答 / 问答'],['essay','论述题']]) : seg('sect', [['all','全部题型'],['0','名词解释'],['1','问答题']])
     : PP === '2' ? seg('sect', [['all','全部题型'],['2','填空'],['3','判断']])
     : PP === 'all' ? seg('sect', [['all','全部'],['0','名词解释'],['1','问答题'],['2','填空'],['3','判断']], 'w')
     : seg('sect', [['all','全部题型'],['0','名词解释'],['1','问答题']]);
+  $('#exam-year').innerHTML = mic && PP === '3' ? seg('examYear', [['all','全部年份'],['2023','2023'],['2024','2024'],['2025','2025'],['2026','2026']]) + '<p class="src">共29道：2023年8道、2024年8道、2025年7道、2026年6道。题目来自用户整理的纯题干，暂无官方参考答案；2024年问答题仅收录提供的第3—8题。</p>' : '';
   $('#only-seg').innerHTML = seg('only', [['all','全部题'],['wrong','只练错题'],['star','只练收藏'],['skipped','已跳过']]);
   $('#order-seg').innerHTML = seg('order', [['few','少背的优先'],['seq','按章节顺序'],['rand','随机']]);
-  const smallOnly = !mic && S.set.part === '2';
-  $('#mode-seg').innerHTML = smallOnly ? '' : seg('mode', [['stage','先背后提示'],['cloze','直接挖空'],['recall','整题回忆']]);
-  $('#cloze-seg').innerHTML = !smallOnly && S.set.mode !== 'recall' ? seg('cloze', [[1,'只遮核心词'],[2,'多遮一些']]) : '';
-  $('#mode-desc').textContent = smallOnly
+  const smallOnly = !mic && S.set.part === '2', examOnly = mic && S.set.part === '3';
+  $('#mode-seg').innerHTML = smallOnly || examOnly ? '' : seg('mode', [['stage','先背后提示'],['cloze','直接挖空'],['recall','整题回忆']]);
+  $('#cloze-seg').innerHTML = !smallOnly && !examOnly && S.set.mode !== 'recall' ? seg('cloze', [[1,'只遮核心词'],[2,'多遮一些']]) : '';
+  $('#mode-desc').textContent = examOnly ? '真题只提供题干：先自己作答，答题提纲自动保存；点击“完成回忆，开始自评”，根据教材和自己的提纲判断掌握程度。可收藏、标记错题并记录背诵次数。' : smallOnly
     ? '填空题：句子里的空点一下就看答案。先读句子、在心里填好，再点“显示答案”打分。判断题：点“对”或“错”，答对自动下一题，答错会停下来给你看对应的正确说法。'
     : S.set.mode === 'stage'
     ? '先只看题目，把整段背出来。背不出来，点一下“给提示”，答案出现但关键词被遮住；背出来了，点“核对”看完整答案。关键词由程序自动挑选，偶尔会漏或多。'
@@ -1487,6 +1514,7 @@ function startSession(n, scope) {
 function limitFor(c) {
   const L = S.set.limit; if (L === 'off') return 0;
   const k = {loose:1.6, std:1, tight:.6}[L] || 1;
+  if (c.p === 3) return Math.round((c.kind === 'essay' ? 600 : 240) * k);
   if (c.s === 0) return Math.round(45 * k);
   if (c.s === 1) return Math.round(120 * k);
   if (c.s === 3) return Math.max(5, Math.round(8 * k));
@@ -1502,16 +1530,16 @@ function showCard() {
   stopSpeak();
   const c = ses.queue[ses.i];
   ses.cur = c; ses.pick = null; ses.token++;
-  ses.mode = c.s === 3 ? 'judge' : c.s === 2 ? 'fill' : S.set.mode;
+  ses.mode = c.p === 3 ? 'recall' : c.s === 3 ? 'judge' : c.s === 2 ? 'fill' : S.set.mode;
   ses.shown = ses.mode === 'cloze' ? 'cloze' : 'none';
   ses.cardMs = 0; ses.lockMs = (c.s >= 2 ? Math.min(S.set.lock, 1) : S.set.lock) * 1000; ses.limit = limitFor(c);
   const cloze = ses.shown === 'cloze', retry = (ses.rq[c.id] || 0) > 0, small = c.s >= 2;
   const skipLabel = S.set.only === 'skipped' ? '恢复这题' : '跳过这题';
   $('#card').innerHTML =
-    '<div class="meta"><span>' + esc(where(c)) + '</span><span class="tags"><span class="tag">' + SECT[c.s] + '</span><span class="tag' + (c.p === 0 ? ' must' : '') + '">' + PART[c.p] + '</span>' + (retry ? '<span class="tag again">再来一次</span>' : '') + '</span></div>' +
-    (c.s === 2 ? '<h2 class="q fill" id="fillq">' + gapHtml(c) + '</h2>' : '<h2 class="q' + (c.s === 3 ? ' sm' : '') + '">' + esc(c.q) + '</h2>') +
+    '<div class="meta"><span>' + esc(where(c)) + '</span><span class="tags"><span class="tag">' + (c.p === 3 ? (c.kind === 'essay' ? '论述题' : '简答题') : SECT[c.s]) + '</span><span class="tag' + (c.p === 0 ? ' must' : '') + '">' + PART[c.p] + '</span>' + (retry ? '<span class="tag again">再来一次</span>' : '') + '</span></div>' +
+    (c.s === 2 ? '<h2 class="q fill" id="fillq">' + gapHtml(c) + '</h2>' : '<h2 class="q' + (c.s === 3 ? ' sm' : '') + (c.p === 3 ? ' exam-q' : '') + '">' + esc(c.q) + '</h2>') +
     '<div class="tools"><button type="button" id="btn-say">朗读</button><button type="button" id="btn-skip">' + skipLabel + '</button><button type="button" id="btn-star">' + starLabel(c) + '</button></div>' +
-    (!small && S.set.mode !== 'cloze' && S.set.write ? '<textarea id="note" placeholder="先写下你记得的要点，关键词就行" aria-label="默写"></textarea>' : '') +
+    (c.p === 3 ? '<label class="exam-note" for="exam-draft">个人答题提纲（自动保存到本设备）</label><textarea id="exam-draft" placeholder="在这里整理自己的答题要点。仅在当前浏览器保存，可通过设置备份。">' + esc(S.examNotes[c.id] || '') + '</textarea>' : !small && S.set.mode !== 'cloze' && S.set.write ? '<textarea id="note" placeholder="先写下你记得的要点，关键词就行" aria-label="默写"></textarea>' : '') +
     '<div id="answer"' + (cloze ? '' : ' hidden') + '>' + (cloze ? answerBlock(c, true) : '') + '</div>';
   $('#timer').hidden = !ses.limit;
   renderDock();
@@ -1546,7 +1574,7 @@ function renderDock() {
 function updateFlipBtn() {
   const lk = ses.lockMs > 0, n = lk ? '（' + Math.ceil(ses.lockMs / 1000) + '）' : '';
   const b = $('#btn-flip'), h = $('#btn-hint'), f = $('#btn-full');
-  if (b) { b.disabled = lk; b.textContent = lk ? (ses.mode === 'fill' ? '先想想空里填什么' : ses.mode === 'cloze' ? '先想一想灰块里是什么' : '先回忆一下') + n : (ses.mode === 'fill' ? '显示答案' : '翻面看答案'); }
+  if (b) { b.disabled = lk; b.textContent = ses.cur && ses.cur.p === 3 ? (lk ? '先列出答题要点' + n : '完成回忆，开始自评') : lk ? (ses.mode === 'fill' ? '先想想空里填什么' : ses.mode === 'cloze' ? '先想一想灰块里是什么' : '先回忆一下') + n : (ses.mode === 'fill' ? '显示答案' : '翻面看答案'); }
   if (h) { h.disabled = lk; h.textContent = '背不出，给提示' + n; }
   if (f) { f.disabled = lk; f.textContent = '背出来了' + n; }
   const jt = $('#btn-t'), jf = $('#btn-f');
@@ -1603,6 +1631,7 @@ function itemHtml(c, i, cloze) {
   return '<li class="pt"' + pad + '>' + (lead ? '<span class="mkr">' + esc(lead) + '</span>' : '') + html + '</li>';
 }
 function answerBlock(c, cloze) {
+  if (c.p === 3) return '<div class="ans-head"><span>真题自评</span></div><p class="src">本题只有题干，未提供官方参考答案。请根据教材或课堂资料核对个人答题提纲，再选择“忘记 / 模糊 / 记得”。此处不进行自动判分。</p>';
   if (c.s === 3) {
     const right = ses && ses.pick === c.j;
     return '<div class="verdict ' + (right ? 'ok' : 'no') + '">' + (right ? '答对了' : '答错了') + '，这句话是' + (c.j ? '正确' : '错误') + '的。</div>' + (c.a.length > 1 ? '<ol>' + itemHtml(c, 1, false) + '</ol>' : '');
@@ -1639,6 +1668,11 @@ function showAnswer(kind) {
   if (S.set.speak && kind === 'full' && c.s < 3) speak(answerText(c));
   a.scrollIntoView({block:'start', behavior:'smooth'});
 }
+$('#card').addEventListener('input', e => {
+  if (e.target.id !== 'exam-draft' || !ses || ses.cur.p !== 3) return;
+  S.examNotes[ses.cur.id] = e.target.value;
+  save();
+});
 $('#card').addEventListener('click', e => {
   const gp = e.target.closest('.gap');
   if (gp) { gp.classList.toggle('on'); if (gp.classList.contains('on')) sfx.pick(); return; }
