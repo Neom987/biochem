@@ -475,7 +475,7 @@ textarea.field{min-height:84px;resize:vertical;font-size:.85em}
   <div class="wrap">
     <div class="sticky">
       <div class="bar-row">
-        <button class="icon" id="btn-quit" aria-label="结束本轮"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <button class="icon" id="btn-quit" aria-label="暂停并保存本轮"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         <div id="segs" aria-hidden="true"></div>
         <div id="drift">走神 0</div>
         <button class="icon sm" id="btn-fs2" aria-label="全屏"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
@@ -1127,6 +1127,8 @@ let S = null;
 try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
 S = S && typeof S === 'object' ? S : {};
 S.cards = S.cards || {};
+S.resumes = S.resumes || {};
+S.attemptLog = S.attemptLog || {};
 S.examNotes = S.examNotes || {}; // 真题个人提纲；与背诵次数一起本地存储及备份
 S.log = S.log || {};
 S.stars = S.stars || {};
@@ -1164,7 +1166,8 @@ function migrate(rec) {
 }
 for (const id in S.cards) migrate(S.cards[id]);
 function save() {
-  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+  try { localStorage.setItem(KEY, JSON.stringify(S)); save.failed=false; } catch (e) { save.failed=true; }
+  const status=document.getElementById('save-status'); if(status) status.textContent=save.failed?'保存失败，请立即导出备份':'进度已保存';
   if (NAT) { clearTimeout(save.bkT); save.bkT = setTimeout(nativeBackup, 5000); }   // 安卓：顺手写一份到手机的 Documents
 }
 const dk = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
@@ -1239,7 +1242,7 @@ function buildQueue(n, st) {
   const P = pool(st), R = c => reps(c.id), T0 = c => (S.cards[c.id] && S.cards[c.id].t) || 0;
   let q;
   if (st.order === 'rand') q = shuffle(P);
-  else if (st.order === 'seq') q = P.filter(c => R(c) === 0).concat(P.filter(c => R(c) > 0));
+  else if (st.order === 'seq') q = P.slice();
   else q = P.map((c, i) => [c, i]).sort((a, b) => R(a[0]) - R(b[0]) || T0(a[0]) - T0(b[0]) || a[1] - b[1]).map(x => x[0]);   // 背得少的先来，次数一样就先背隔得最久的
   return n ? q.slice(0, n) : q;
 }
@@ -1277,6 +1280,7 @@ function renderHome() {
   b.textContent = total ? '开始 ' + Math.min(n, total) + ' 题冲刺' : '没有题可背';
   b.disabled = !total;
   renderResume();
+  let status=$('#save-status'); if(!status){status=document.createElement('p');status.id='save-status';status.className='src';status.setAttribute('role','status');b.insertAdjacentElement('afterend',status);} status.textContent=save.failed?'保存失败，请立即导出备份':'进度保存在本机';
 
   $('#part-seg').innerHTML = seg('part', mic
     ? [['0','高频必背'],['1','低频选背'],['3','历年真题'],['all','全部笔记']]
@@ -1323,6 +1327,9 @@ function renderHome() {
     const days = Math.ceil((new Date(S.set.exam + 'T00:00:00') - new Date()) / 864e5);
     st += '<div class="stat"><b>' + (days >= 0 ? days + ' 天' : '已结束') + '</b><span>距离考试</span></div>';
   }
+  const attempted=SC.filter(c=>Math.max(reps(c.id),S.cards[c.id]?.n||0)>0).length;
+  st += '<div class="stat"><b>'+attempted+' / '+SC.length+'</b><span>已学习题目（含未记住）</span></div>';
+  st += '<div class="stat"><b>'+((S.attemptLog[S.set.subj]||{})[today]||0)+'</b><span>今日回忆测试次数</span></div>';
   $('#stats').innerHTML = st;
   const nm = nextMilestone(), mh = $('#mhint');
   if (mh) mh.textContent = nm
@@ -1357,7 +1364,7 @@ function rateInfo() {
     done += a; skipped += b;
   }
   const total = C.filter(c => c.sub === sub).length;
-  const perDay = (done + skipped) / win;
+  const perDay = done / win;
   let left = null, rounds = null;
   if (S.set.exam) {
     left = Math.ceil((new Date(S.set.exam + 'T00:00:00') - new Date()) / 864e5);
@@ -1373,7 +1380,7 @@ function renderForecast() {
   const t0 = dk();
   const spark = r.days.map(d => '<i class="' + (d.k === t0 ? 't' : '') + '" style="height:' + Math.max(4, Math.round(d.v / mx * 100)) +
     '%" title="' + d.k + '：背过 ' + d.a + ' 题，跳过 ' + d.b + ' 题"></i>').join('');
-  const rate = '最近 ' + r.win + ' 天平均每天 ' + fmtN(r.perDay) + ' 题（背过 ' + r.done + ' + 跳过 ' + r.skipped + '）';
+  const rate = '最近 ' + r.win + ' 天平均每天成功回忆 ' + fmtN(r.perDay) + ' 题（背过 ' + r.done + '；另跳过 ' + r.skipped + '）';
   let big, note, extra = '';
   if (!r.perDay) {
     big = '—<em>遍</em>';
@@ -1476,7 +1483,7 @@ function renderCSheet() {
     (cs.isExam ? '<div class="opt"><h4>题型</h4>' + csSeg('examKind', [['all','全部'],['short','简答 / 问答'],['essay','论述题']], cs.examKind) + '</div>' : '<div class="opt"><h4>题型</h4>' + csSeg('sect', cs.isT ? [['all','全部'],['2','填空'],['3','判断']] : [['all','全部'],['0','名词解释'],['1','问答题']], cs.sect) + '</div>') +
     '<div class="opt"><h4>这一轮背几题</h4>' + csSeg('len', [[10,'10 题'],[15,'15 题'],[30,'30 题'],[0,'整章']], n) + '</div>' +
     '<div class="actions" style="margin-top:12px">' +
-    '<button class="primary" data-act="seq"' + (P.length ? '' : ' disabled') + '>按顺序背（先背没背过的）</button>' +
+    '<button class="primary" data-act="seq"' + (P.length ? '' : ' disabled') + '>按章节顺序背</button>' +
     '<button class="ghost" data-act="few"' + (P.length ? '' : ' disabled') + '>背过次数少的优先</button>' +
     '<button class="ghost" data-act="wrong"' + (wrong ? '' : ' disabled') + '>只背错题（' + wrong + '）</button>' +
     '<button class="ghost" data-act="rand"' + (P.length ? '' : ' disabled') + '>随机</button></div>';
@@ -1505,13 +1512,14 @@ $('#btn-set').addEventListener('click', () => { renderSheet(); $('#sheet').hidde
 let ses = null, lastActive = Date.now(), nudgeOpen = false, waterOpen = false, waterPending = false, waterLast = Date.now(), msTick = 0, combo = 0;
 // Resume an unfinished round using stable card IDs, including scheduled retries.
 const resumeKeys = ['subj','part','sect','only','order','mode','cloze','chaps','topics','examYear','examKind','sprint'];
+function sessionKey(st) { return JSON.stringify([st.subj,st.part,st.sect,st.only,st.chaps||[],st.topics||[],st.examYear,st.examKind]); }
 function checkpoint() {
   if (!ses || ses.done || ses.i >= ses.queue.length) return;
-  S.resume = {v:1, at:Date.now(), queue:ses.queue.map(c=>c.id), units:ses.units.map(c=>c.id), i:ses.i, res:ses.res, rq:ses.rq, n:ses.n, scope:ses.scope, totalMs:ses.totalMs, idleN:ses.idleN, awayN:ses.awayN, settings:Object.fromEntries(resumeKeys.map(k=>[k,S.set[k]]))};
+  const key=ses.resumeKey||(ses.resumeKey=sessionKey(ses.scope||S.set));
+  S.resumes[key] = {v:1, at:Date.now(), queue:ses.queue.map(c=>c.id), units:ses.units.map(c=>c.id), i:ses.i, res:ses.res, rq:ses.rq, n:ses.n, scope:ses.scope, totalMs:ses.totalMs, idleN:ses.idleN, awayN:ses.awayN, settings:Object.fromEntries(resumeKeys.map(k=>[k,S.set[k]]))};
   save();
 }
-function resumeData() {
-  const d=S.resume;
+function resumeData(d) {
   if (!d || d.v!==1 || !Array.isArray(d.queue) || !Array.isArray(d.units) || !Number.isInteger(d.i) || d.i<0 || d.i>=d.queue.length || !d.settings) return null;
   const map=new Map(C.map(c=>[c.id,c]));
   const before=d.queue.slice(0,d.i).map(id=>map.get(id)).filter(Boolean);
@@ -1521,23 +1529,26 @@ function resumeData() {
 }
 function renderResume() {
   let box=$('#resume-box');
-  if (!box) {
-    box=document.createElement('div'); box.id='resume-box'; box.style.margin='12px 0';
-    $('#btn-start').insertAdjacentElement('afterend',box);
+  if(!box){box=document.createElement('div');box.id='resume-box';box.style.margin='12px 0';$('#btn-start').insertAdjacentElement('beforebegin',box);}
+  if(S.resume){const key=sessionKey(S.resume.scope||S.resume.settings||S.set);if(!S.resumes[key])S.resumes[key]=S.resume;delete S.resume;save();}
+  box.replaceChildren();
+  const entries=Object.entries(S.resumes).sort((a,b)=>b[1].at-a[1].at).filter(([k,d])=>resumeData(d));
+  box.hidden=!entries.length;
+  for(const [key,d] of entries){
+    const p=resumeData(d), row=document.createElement('div');row.style.cssText='padding:10px;margin-bottom:8px;border:1px solid var(--line);border-radius:12px';
+    const label=document.createElement('p');label.className='src';label.textContent=where(p.cur)+' · 第 '+(p.i+1)+' / '+p.queue.length+' 题 · '+p.cur.q;
+    const btn=document.createElement('button');btn.type='button';btn.className='primary';btn.textContent='继续背诵';btn.onclick=()=>resumeSession(key);
+    const del=document.createElement('button');del.type='button';del.className='ghost';del.textContent='移除断点';del.onclick=()=>{if(confirm('移除此断点？已完成的学习记录不会删除。')){delete S.resumes[key];save();renderResume();}};
+    row.append(label,btn,del);box.append(row);
   }
-  const p=resumeData(); box.hidden=!p; box.replaceChildren();
-  if (!p) return;
-  const label=document.createElement('p'); label.className='src';
-  label.textContent=where(p.cur)+' · 第 '+(p.i+1)+' / '+p.queue.length+' 题 · '+p.cur.q;
-  const btn=document.createElement('button'); btn.type='button'; btn.className='ghost'; btn.textContent='继续上次背诵';
-  btn.addEventListener('click',resumeSession); box.append(label,btn);
 }
-function resumeSession() {
-  const p=resumeData(); if (!p) return;
+function resumeSession(key) {
+  const p=resumeData(S.resumes[key]); if (!p) return;
   const d=p.d;
   for(const k of resumeKeys) if(Object.prototype.hasOwnProperty.call(d.settings,k)) S.set[k]=d.settings[k];
   combo=0;
   ses={queue:p.queue,units:p.units,i:p.i,res:d.res||{},rq:d.rq||{},totalMs:d.totalMs||0,cardMs:0,lockMs:0,limit:0,idleN:d.idleN||0,awayN:d.awayN||0,paused:false,lastTick:Date.now(),shown:'none',done:false,n:d.n,scope:d.scope||null,token:0,aborted:false};
+  ses.resumeKey=key;
   show('study'); wake(S.set.awake);
   ses.numeric=ses.units.length>24;
   $('#segs').className=ses.numeric?'num':'';
@@ -1549,6 +1560,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)checkpoint(
 function startSession(n, scope) {
   const q = buildQueue(n, scope);
   if (!q.length) return;
+  const key=sessionKey(scope||S.set);
+  if(resumeData(S.resumes[key])&&!confirm('这个范围已有未完成的背诵。开始新一轮将替换该断点，是否继续？'))return;
   combo = 0;
   ses = {queue:q.slice(), units:q.slice(), i:0, res:{}, rq:{}, totalMs:0, cardMs:0, lockMs:0, limit:0, idleN:0, awayN:0, paused:false, lastTick:Date.now(), shown:'none', done:false, n:n, scope:scope || null, token:0, aborted:false};
   show('study'); wake(S.set.awake);
@@ -1618,6 +1631,7 @@ function renderDock() {
       '<button data-g="m" class="m">模糊<small>不算，一会再来</small></button>' +
       '<button data-g="g" class="g">记得<small>算第 ' + k + ' 次</small></button></div>';
   }
+  if(ses.undo){const u=document.createElement('button');u.type='button';u.className='ghost';u.style.cssText='width:100%;min-height:36px;margin-top:6px';u.textContent='撤销上一题操作';u.onclick=undoLast;d.append(u);}
 }
 function updateFlipBtn() {
   const lk = ses.lockMs > 0, n = lk ? '（' + Math.ceil(ses.lockMs / 1000) + '）' : '';
@@ -1750,8 +1764,19 @@ $('#dock').addEventListener('click', e => {
 });
 
 /* skip */
+function rememberUndo(){
+  const c=ses.cur, day=dk(), sub=c.sub;
+  ses.undo={i:ses.i,queue:ses.queue.slice(),res:{...ses.res},rq:{...ses.rq},id:c.id,record:S.cards[c.id]?{...S.cards[c.id]}:null,skipped:S.skipped[c.id],day,sub,log:S.log[day],slog:(S.slog[sub]||{})[day],skip:(S.skipS[sub]||{})[day],attempt:(S.attemptLog[sub]||{})[day],combo};
+}
+function undoLast(){
+  if(!ses||!ses.undo)return;const u=ses.undo;delete ses.undo;
+  const put=(obj,k,v)=>{if(v===undefined)delete obj[k];else obj[k]=v;};
+  put(S.cards,u.id,u.record||undefined);put(S.skipped,u.id,u.skipped);put(S.log,u.day,u.log);put(S.slog[u.sub]||(S.slog[u.sub]={}),u.day,u.slog);put(S.skipS[u.sub]||(S.skipS[u.sub]={}),u.day,u.skip);put(S.attemptLog[u.sub]||(S.attemptLog[u.sub]={}),u.day,u.attempt);
+  ses.i=u.i;ses.queue=u.queue;ses.res=u.res;ses.rq=u.rq;combo=u.combo;ses.done=false;ses.aborted=false;show('study');wake(S.set.awake);ses.lastTick=Date.now();showCard();toast('已撤销上一次操作');
+}
 function skip() {
   if (!ses || ses.done) return;
+  rememberUndo();
   stopSpeak(); sfx.skip();
   const c = ses.cur;
   if (S.set.only === 'skipped') {
@@ -1771,11 +1796,13 @@ function skip() {
 
 /* grading */
 function grade(g) {
-  if (!ses || !gradeable()) return;
+  if (!ses || ses.done || !gradeable()) return;
+  rememberUndo();
   stopSpeak();
   const c = ses.cur;
   const r = S.cards[c.id] || (S.cards[c.id] = {r:0, g:'', t:0, n:0, l:0});
-  r.n++; r.t = Date.now(); r.g = g;
+  r.n=Math.max(r.n||0,r.r||0)+1; r.t = Date.now(); r.g = g;
+  const attempts=S.attemptLog[c.sub]||(S.attemptLog[c.sub]={});attempts[dk()]=(attempts[dk()]||0)+1;
   if (g === 'g') {   // 只有“记得”才算背过一次
     r.r++;
     S.log[dk()] = (S.log[dk()] || 0) + 1;
@@ -1817,7 +1844,7 @@ setInterval(() => {
   S.totalMs = (S.totalMs || 0) + dt;
   const sb = ses.cur && ses.cur.sub;
   if (sb) { const m = S.msS[sb] || (S.msS[sb] = {}); m[dk()] = (m[dk()] || 0) + dt; }
-  if (++msTick % 50 === 0) save();
+  if (++msTick % 50 === 0) checkpoint();
   if (msTick % 15 === 0) checkMilestones();
   if (timing()) {
     ses.cardMs += dt;
@@ -2377,13 +2404,13 @@ document.addEventListener('keydown', e => {
 /* ---------- done ---------- */
 const mmss = ms => { const s = Math.round(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 function finish() {
-  if (ses.aborted) checkpoint(); else delete S.resume;
+  if (ses.aborted) checkpoint(); else delete S.resumes[ses.resumeKey];
   ses.done = true; stopSpeak(); closeNudge(); wake(false); save();
   const all = Object.values(ses.res), res = all.filter(x => x !== 's'), skipped = all.filter(x => x === 's').length;
   const g = res.filter(x => x === 'g').length, m = res.filter(x => x === 'm').length, f = res.filter(x => x === 'f').length;
   const drift = ses.idleN + ses.awayN, tot = Math.max(1, res.length);
   const rate = res.length ? Math.round(g / res.length * 100) : 0;
-  $('#done-title').textContent = res.length ? '这一轮完成了' : '这一轮提前结束';
+  $('#done-title').textContent = ses.aborted ? '已暂停，进度已保存' : '这一轮完成了';
   $('#done-sub').textContent = !res.length ? '没有打分的题不会计入进度。'
     : drift === 0 ? '全程没走神。休息一下，再来下一轮。'
     : drift <= 2 ? '走神 ' + drift + ' 次，在可接受范围内。' : '走神 ' + drift + ' 次，注意力有点飘。下一轮缩短一点，或者先休息。';
@@ -2396,7 +2423,8 @@ function finish() {
   $('#done-legend').innerHTML = (res.length ? '<span>记得 <b>' + g + '</b></span><span>模糊 <b>' + m + '</b></span><span>忘记 <b>' + f + '</b></span>' : '') + (skipped ? '<span>跳过 <b>' + skipped + '</b>（不计入进度）</span>' : '');
   const smaller = drift >= 3 && (ses.n === 0 || ses.n > 5);
   $('#done-actions').innerHTML =
-    '<button class="primary" id="a-rest">休息 2 分钟</button>' +
+    (ses.aborted ? '<button class="primary" id="a-resume">继续本轮</button>' : '<button class="primary" id="a-rest">休息 2 分钟</button>') +
+    (ses.undo ? '<button class="ghost" id="a-undo">撤销上一题操作</button>' : '') +
     (smaller ? '<button class="ghost" id="a-again5">改成 5 题，再来一轮</button>' : '<button class="ghost" id="a-again">再来一轮（' + (ses.n ? ses.n + ' 题' : '整章') + '）</button>') +
     '<button class="ghost" id="a-home">回首页</button>';
   show('done');
@@ -2404,7 +2432,9 @@ function finish() {
 }
 $('#done-actions').addEventListener('click', e => {
   const id = e.target.id;
-  if (id === 'a-rest') startRest();
+  if (id === 'a-resume') resumeSession(ses.resumeKey);
+  else if (id === 'a-undo') undoLast();
+  else if (id === 'a-rest') startRest();
   else if (id === 'a-again') startSession(ses.n, ses.scope);
   else if (id === 'a-again5') { S.set.sprint = 5; save(); startSession(5, ses.scope); }
   else if (id === 'a-home') goHome();
@@ -2463,7 +2493,7 @@ $('#sheet-body').addEventListener('click', e => {
   }
   if (e.target.id === 'exam-clear') { S.set.exam = ''; save(); renderSheet(); renderHome(); return; }
   if (e.target.id === 'btn-exp') {
-    const data = JSON.stringify({v:2, cards:S.cards, log:S.log, stars:S.stars, ms:S.ms, slog:S.slog, msS:S.msS, water:S.water, skipped:S.skipped, skipS:S.skipS, totalMs:S.totalMs, milestoneAt:S.milestoneAt, milestone:S.milestone});
+    const data = JSON.stringify({...S,v:3});
     $('#bk').value = data;
     try { navigator.clipboard.writeText(data).then(() => toast('已复制到剪贴板'), () => toast('请长按文本框，手动全选复制')); } catch (er) { toast('请长按文本框，手动全选复制'); }
     return;
@@ -2471,7 +2501,7 @@ $('#sheet-body').addEventListener('click', e => {
   if (e.target.id === 'btn-imp') { importBackup($('#bk').value); return; }
   if (e.target.id === 'btn-wipe') {
     if (!wipeArmed) { wipeArmed = true; renderSheet(); setTimeout(() => { wipeArmed = false; if (!$('#sheet').hidden) renderSheet(); }, 4000); }
-    else { wipeArmed = false; delete S.resume; S.cards = {}; S.log = {}; S.stars = {}; S.ms = {}; S.slog = {bio:{}, mic:{}}; S.msS = {bio:{}, mic:{}}; S.water = {cups:{}}; S.skipped = {}; S.skipS = {}; S.totalMs = 0; S.milestoneAt = 0; S.milestone = {d: dk(), at: 0}; save(); renderSheet(); renderHome(); }
+    else { wipeArmed = false; delete S.resume; S.resumes={}; S.attemptLog={}; S.cards = {}; S.log = {}; S.stars = {}; S.ms = {}; S.slog = {bio:{}, mic:{}}; S.msS = {bio:{}, mic:{}}; S.water = {cups:{}}; S.skipped = {}; S.skipS = {}; S.totalMs = 0; S.milestoneAt = 0; S.milestone = {d: dk(), at: 0}; save(); renderSheet(); renderHome(); }
   }
 });
 const closeSheet = () => { $('#sheet').hidden = true; wipeArmed = false; };
@@ -2617,6 +2647,11 @@ function importBackup(txt, quiet) {
   if (d.milestone && d.milestone.d === dk()) S.milestone.at = Math.max(S.milestone.at || 0, d.milestone.at || 0);
   if (d.totalMs) S.totalMs = Math.max(S.totalMs || 0, d.totalMs);
   if (d.milestoneAt) S.milestoneAt = Math.max(S.milestoneAt || 0, d.milestoneAt);
+  for(const [id,note] of Object.entries(d.examNotes||{})) if(typeof note==='string'&&!S.examNotes[id])S.examNotes[id]=note;
+  for(const [key,r] of Object.entries(d.resumes||{}))if(resumeData(r)&&(!S.resumes[key]||r.at>S.resumes[key].at))S.resumes[key]=r;
+  if(d.resume&&resumeData(d.resume)){const key=sessionKey(d.resume.scope||d.resume.settings);if(!S.resumes[key]||d.resume.at>S.resumes[key].at)S.resumes[key]=d.resume;}
+  for(const [sub,days] of Object.entries(d.attemptLog||{})){const t=S.attemptLog[sub]||(S.attemptLog[sub]={});for(const [day,n] of Object.entries(days))t[day]=Math.max(t[day]||0,n||0);}
+  if(d.set&&quiet)S.set=Object.assign({},DEF,d.set);
   save(); renderHome(); if (!quiet) toast('已导入，和这里原有的进度合并了。');
 }
 
