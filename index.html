@@ -359,6 +359,42 @@ textarea.field{min-height:84px;resize:vertical;font-size:.85em}
 .exam-note{display:block;margin:12px 0 8px;font-size:.9em;font-weight:700;color:var(--ink2)}
 #exam-draft{width:100%;min-height:154px;resize:vertical;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);padding:12px;font:inherit;line-height:1.7}
 #exam-year .src{margin:8px 2px 0}
+/* Focus UI — responsive study workspace */
+:root{--bg:#f5f6f3;--surface:#fff;--ink:#202b29;--ink2:#5b6965;--line:#dce4df;--seg:#e9eeea;--accent:#176b59;--on-accent:#fff;--tint:#e1f0e9;--shadow:0 2px 12px rgba(25,55,43,.05);--mask:#d4e4dc}
+:root[data-theme="dark"]{--accent:#8ad6bc;--on-accent:#102a22;--tint:#203d34}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111b18;--surface:#1b2824;--ink:#e7f1eb;--ink2:#a7b9af;--line:#34463d;--seg:#293a32;--accent:#8ad6bc;--on-accent:#102a22;--tint:#203d34;--mask:#41584b}}
+.wrap{max-width:760px;padding-left:20px;padding-right:20px}
+.top{padding-top:14px;padding-bottom:12px;gap:10px}.top h1{font-family:var(--sans);font-size:1.55em;letter-spacing:-.035em;font-weight:800}
+.hero,.card,.water-card,.fc,.stat,.crow{border:1px solid var(--line);box-shadow:none;border-radius:16px}
+.hero{padding:22px;background:var(--surface)}.hero h2{font-family:var(--sans);font-size:1.4em;line-height:1.4}.hero p{line-height:1.65}
+.block{margin-top:24px}.block h3{font-size:1em;letter-spacing:0;color:var(--ink);font-weight:750}
+.seg{gap:4px;padding:4px;border-radius:12px;flex-wrap:wrap}.seg button{min-height:44px;border-radius:9px;flex:1 1 auto;white-space:normal}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--accent);font-weight:750;box-shadow:0 1px 3px #00000012}
+.primary,.ghost{border-radius:12px;min-height:48px;font-weight:700}.ghost{border:1px solid var(--line)}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.nav{border-top:1px solid var(--line);background:var(--surface);box-shadow:none}.nav button{min-height:58px;border-radius:12px}.nav button[aria-current="true"]{color:var(--accent);font-weight:800}
+#resume-box>div{background:var(--tint);border:0!important;padding:16px!important;border-radius:14px!important}
+#resume-box .primary{width:100%;margin-top:6px}#resume-box .ghost{background:transparent;border:0;min-height:44px;color:var(--ink2);font-size:.82em}
+#save-status{font-size:.75em;margin:8px 0;color:var(--ink2)}
+.study-options{margin-top:18px;border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:14px 16px}
+.study-options summary{cursor:pointer;font-weight:750;min-height:44px;display:flex;align-items:center;justify-content:space-between}
+.study-options summary::after{content:"＋";color:var(--ink2)}.study-options[open] summary::after{content:"−"}
+.study-options .block{margin:14px 0 20px}
+#study .sticky{background:var(--bg);padding-bottom:12px}
+#study .card{padding:clamp(16px,4vw,28px);margin-top:12px}
+#study .q{font-family:var(--sans);font-weight:750;line-height:1.65;overflow-wrap:anywhere}
+#study .meta{gap:8px;flex-wrap:wrap;line-height:1.5}
+#study .tools{gap:8px;flex-wrap:wrap}#study .tools button{min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:10px}
+#study #answer{border-top:1px solid var(--line);padding-top:16px;margin-top:20px;line-height:1.85}
+.dock{background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -5px 24px #00000008}
+#dock{max-width:720px;margin:auto}.grades{gap:10px}.grades button{min-height:76px;border-radius:14px;font-weight:800}.grades small{font-weight:500;font-size:.72em}
+#study-more{flex-shrink:0;min-width:44px;min-height:44px;font-size:23px;letter-spacing:2px}
+#study-position{font-size:.78em;color:var(--ink2);text-align:center;margin:4px 0;font-variant-numeric:tabular-nums}
+#undo-dialog{border:1px solid var(--line);border-radius:20px;background:var(--surface);color:var(--ink);width:min(92vw,420px);padding:22px;box-shadow:0 18px 70px #0003}
+#undo-dialog::backdrop{background:#0007}#undo-dialog h2{font-size:1.2em;margin:0 0 12px}#undo-dialog p{line-height:1.6;color:var(--ink2)}#undo-dialog .actions{margin-top:16px}
+#undo-confirm{color:var(--bad);border-color:var(--bad)}.quiet-action{background:transparent;color:var(--ink2);border:0;min-height:44px;font:inherit;font-size:.85em;text-decoration:underline;text-underline-offset:4px}
+#tab-me .stats{gap:10px}.stat{padding:16px}.stat b{font-variant-numeric:tabular-nums}.crow{margin-bottom:8px;padding:14px}
+@media(max-width:380px){.wrap{padding-left:12px;padding-right:12px}.hero{padding:16px}.grades{gap:6px}.grades button{min-height:70px}.top h1{font-size:1.25em}}
 </style>
 </head>
 <body>
@@ -386,7 +422,7 @@ textarea.field{min-height:84px;resize:vertical;font-size:.85em}
     </div>
 
 
-      <div class="block">
+      <details class="study-options"><summary>自定义学习范围与方式</summary><div class="block">
         <h3>背哪些</h3>
         <div id="part-seg"></div>
         <div id="sect-seg"></div>
@@ -405,7 +441,7 @@ textarea.field{min-height:84px;resize:vertical;font-size:.85em}
       <div id="mode-seg"></div>
       <div id="cloze-seg"></div>
       <p class="src" id="mode-desc"></p>
-    </div>
+    </div></details>
 
 
     </div>
@@ -458,8 +494,8 @@ textarea.field{min-height:84px;resize:vertical;font-size:.85em}
 </section>
 
 <nav id="nav" class="nav" aria-label="主导航">
-  <button data-tab="go" aria-current="true"><svg viewBox="0 0 24 24"><path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10"/></svg>背题</button>
-  <button data-tab="ch" aria-current="false"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>按章节</button>
+  <button data-tab="go" aria-current="true"><svg viewBox="0 0 24 24"><path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10"/></svg>今日学习</button>
+  <button data-tab="ch" aria-current="false"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>题库</button>
   <button data-tab="me" aria-current="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/></svg>我的</button>
 </nav>
 
@@ -477,9 +513,10 @@ textarea.field{min-height:84px;resize:vertical;font-size:.85em}
       <div class="bar-row">
         <button class="icon" id="btn-quit" aria-label="暂停并保存本轮"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         <div id="segs" aria-hidden="true"></div>
-        <div id="drift">走神 0</div>
+        <div id="drift">走神 0</div><button type="button" class="icon" id="study-more" aria-label="更多背诵操作">···</button>
         <button class="icon sm" id="btn-fs2" aria-label="全屏"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       </div>
+      <div id="study-position" aria-live="polite"></div>
       <div id="timer">
         <div class="track"><div id="bar-fill"></div></div>
         <div id="bar-label"></div>
@@ -547,7 +584,7 @@ textarea.field{min-height:84px;resize:vertical;font-size:.85em}
   </div>
 </div>
 
-<div id="toast" role="status" hidden></div>
+<dialog id="undo-dialog" aria-labelledby="undo-title"><h2 id="undo-title">背诵操作</h2><p id="undo-description"></p><div class="actions"><button class="ghost" id="undo-request">撤销上一题操作</button><button class="ghost" id="undo-confirm" hidden>确认撤销并返回上一题</button><button class="primary" id="undo-cancel">返回背诵</button></div></dialog><div id="toast" role="status" hidden></div>
 
 <!-- 设置 -->
 <div class="sheet" id="sheet" hidden>
@@ -1280,6 +1317,7 @@ function renderHome() {
   b.textContent = total ? '开始 ' + Math.min(n, total) + ' 题冲刺' : '没有题可背';
   b.disabled = !total;
   renderResume();
+  const options=$('.study-options');if(options){const summary=options.querySelector('summary');summary.textContent='学习设置 · '+(S.set.mode==='stage'?'先背后提示':S.set.mode==='cloze'?'直接挖空':'整题回忆');}
   let status=$('#save-status'); if(!status){status=document.createElement('p');status.id='save-status';status.className='src';status.setAttribute('role','status');b.insertAdjacentElement('afterend',status);} status.textContent=save.failed?'保存失败，请立即导出备份':'进度保存在本机';
 
   $('#part-seg').innerHTML = seg('part', mic
@@ -1631,7 +1669,7 @@ function renderDock() {
       '<button data-g="m" class="m">模糊<small>不算，一会再来</small></button>' +
       '<button data-g="g" class="g">记得<small>算第 ' + k + ' 次</small></button></div>';
   }
-  if(ses.undo){const u=document.createElement('button');u.type='button';u.className='ghost';u.style.cssText='width:100%;min-height:36px;margin-top:6px';u.textContent='撤销上一题操作';u.onclick=undoLast;d.append(u);}
+  $('#study-more').setAttribute('aria-label',ses.undo?'更多操作，含撤销上一题':'更多操作');
 }
 function updateFlipBtn() {
   const lk = ses.lockMs > 0, n = lk ? '（' + Math.ceil(ses.lockMs / 1000) + '）' : '';
@@ -1654,6 +1692,7 @@ function updateBar() {
   lab.textContent = left > 0 ? '还剩 ' + Math.ceil(left / 1000) + ' 秒，' + hint : '时间到';
 }
 function updateSegs() {
+  $('#study-position').textContent='本轮第 '+(ses.i+1)+' / '+ses.queue.length+' 题';
   if (ses.numeric) { const sn = $('#segnum'); if (sn) sn.textContent = Object.keys(ses.res).length + ' / ' + ses.units.length; }
   $$('#segs i').forEach(el => {
     const id = el.dataset.id;
@@ -1725,7 +1764,7 @@ function showAnswer(kind) {
   }
   if (c.s === 3 && S.set.autoj && ses.pick === c.j) {   // 判断题答对：停一秒自动下一题
     const tk = ses.token;
-    setTimeout(() => { if (ses && !ses.done && ses.token === tk && ses.shown !== 'none') grade('g'); }, 1000);
+    setTimeout(() => { if (ses && !ses.done && !ses.paused && ses.token === tk && ses.shown !== 'none') grade('g'); }, 1000);
   }
   if (S.set.speak && kind === 'full' && c.s < 3) speak(answerText(c));
   a.scrollIntoView({block:'start', behavior:'smooth'});
@@ -1768,6 +1807,25 @@ function rememberUndo(){
   const c=ses.cur, day=dk(), sub=c.sub;
   ses.undo={i:ses.i,queue:ses.queue.slice(),res:{...ses.res},rq:{...ses.rq},id:c.id,record:S.cards[c.id]?{...S.cards[c.id]}:null,skipped:S.skipped[c.id],day,sub,log:S.log[day],slog:(S.slog[sub]||{})[day],skip:(S.skipS[sub]||{})[day],attempt:(S.attemptLog[sub]||{})[day],combo};
 }
+function openUndoMenu(){
+  const d=$('#undo-dialog');if(d.open)return;
+  $('#undo-title').textContent='背诵操作';
+  $('#undo-description').textContent=ses&&ses.undo?'可以撤销最近一次评分或跳过操作。':'当前没有可以撤销的操作。';
+  $('#undo-request').disabled=!(ses&&ses.undo);
+  $('#undo-request').hidden=false;$('#undo-confirm').hidden=true;
+  if(ses&&!ses.done){d.wasPaused=ses.paused;ses.paused=true;}
+  d.showModal();$('#undo-cancel').focus();
+}
+$('#study-more').addEventListener('click',openUndoMenu);
+$('#undo-request').addEventListener('click',()=>{
+  $('#undo-title').textContent='确认撤销？';
+  const c=ses.undo.queue[ses.undo.i];
+  $('#undo-description').textContent='将恢复这道题的原有学习记录，并返回该题：'+c.q;
+  $('#undo-request').hidden=true;$('#undo-confirm').hidden=false;$('#undo-cancel').focus();
+});
+$('#undo-cancel').addEventListener('click',()=>$('#undo-dialog').close());
+$('#undo-confirm').addEventListener('click',()=>{$('#undo-dialog').close();undoLast();});
+$('#undo-dialog').addEventListener('close',()=>{if(ses&&!ses.done){ses.paused=!!$('#undo-dialog').wasPaused;ses.lastTick=Date.now();}});
 function undoLast(){
   if(!ses||!ses.undo)return;const u=ses.undo;delete ses.undo;
   const put=(obj,k,v)=>{if(v===undefined)delete obj[k];else obj[k]=v;};
@@ -2424,7 +2482,7 @@ function finish() {
   const smaller = drift >= 3 && (ses.n === 0 || ses.n > 5);
   $('#done-actions').innerHTML =
     (ses.aborted ? '<button class="primary" id="a-resume">继续本轮</button>' : '<button class="primary" id="a-rest">休息 2 分钟</button>') +
-    (ses.undo ? '<button class="ghost" id="a-undo">撤销上一题操作</button>' : '') +
+    (ses.undo ? '<button class="quiet-action" id="a-undo">更正上一题记录</button>' : '') +
     (smaller ? '<button class="ghost" id="a-again5">改成 5 题，再来一轮</button>' : '<button class="ghost" id="a-again">再来一轮（' + (ses.n ? ses.n + ' 题' : '整章') + '）</button>') +
     '<button class="ghost" id="a-home">回首页</button>';
   show('done');
@@ -2433,7 +2491,7 @@ function finish() {
 $('#done-actions').addEventListener('click', e => {
   const id = e.target.id;
   if (id === 'a-resume') resumeSession(ses.resumeKey);
-  else if (id === 'a-undo') undoLast();
+  else if (id === 'a-undo') openUndoMenu();
   else if (id === 'a-rest') startRest();
   else if (id === 'a-again') startSession(ses.n, ses.scope);
   else if (id === 'a-again5') { S.set.sprint = 5; save(); startSession(5, ses.scope); }
@@ -2691,6 +2749,7 @@ async function nativeRestore() {
   }
 }
 function onBack() {
+  if($('#undo-dialog').open){$('#undo-dialog').close();return;}
   if (!$('#sheet').hidden) { closeSheet(); return; }
   if (!$('#csheet').hidden) { $('#csheet').hidden = true; return; }
   if (!$('#search').hidden) { $('#search').hidden = true; renderHome(); return; }
