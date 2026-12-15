@@ -1276,6 +1276,7 @@ function renderHome() {
   const b = $('#btn-start');
   b.textContent = total ? '开始 ' + Math.min(n, total) + ' 题冲刺' : '没有题可背';
   b.disabled = !total;
+  renderResume();
 
   $('#part-seg').innerHTML = seg('part', mic
     ? [['0','高频必背'],['1','低频选背'],['3','历年真题'],['all','全部笔记']]
@@ -1502,6 +1503,49 @@ $('#btn-set').addEventListener('click', () => { renderSheet(); $('#sheet').hidde
 
 /* ---------- session ---------- */
 let ses = null, lastActive = Date.now(), nudgeOpen = false, waterOpen = false, waterPending = false, waterLast = Date.now(), msTick = 0, combo = 0;
+// Resume an unfinished round using stable card IDs, including scheduled retries.
+const resumeKeys = ['subj','part','sect','only','order','mode','cloze','chaps','topics','examYear','examKind','sprint'];
+function checkpoint() {
+  if (!ses || ses.done || ses.i >= ses.queue.length) return;
+  S.resume = {v:1, at:Date.now(), queue:ses.queue.map(c=>c.id), units:ses.units.map(c=>c.id), i:ses.i, res:ses.res, rq:ses.rq, n:ses.n, scope:ses.scope, totalMs:ses.totalMs, idleN:ses.idleN, awayN:ses.awayN, settings:Object.fromEntries(resumeKeys.map(k=>[k,S.set[k]]))};
+  save();
+}
+function resumeData() {
+  const d=S.resume;
+  if (!d || d.v!==1 || !Array.isArray(d.queue) || !Array.isArray(d.units) || !Number.isInteger(d.i) || d.i<0 || d.i>=d.queue.length || !d.settings) return null;
+  const map=new Map(C.map(c=>[c.id,c]));
+  const before=d.queue.slice(0,d.i).map(id=>map.get(id)).filter(Boolean);
+  const after=d.queue.slice(d.i).map(id=>map.get(id)).filter(Boolean);
+  if (!after.length) return null;
+  return {d, queue:before.concat(after), units:d.units.map(id=>map.get(id)).filter(Boolean), i:before.length, cur:after[0]};
+}
+function renderResume() {
+  let box=$('#resume-box');
+  if (!box) {
+    box=document.createElement('div'); box.id='resume-box'; box.style.margin='12px 0';
+    $('#btn-start').insertAdjacentElement('afterend',box);
+  }
+  const p=resumeData(); box.hidden=!p; box.replaceChildren();
+  if (!p) return;
+  const label=document.createElement('p'); label.className='src';
+  label.textContent=where(p.cur)+' · 第 '+(p.i+1)+' / '+p.queue.length+' 题 · '+p.cur.q;
+  const btn=document.createElement('button'); btn.type='button'; btn.className='ghost'; btn.textContent='继续上次背诵';
+  btn.addEventListener('click',resumeSession); box.append(label,btn);
+}
+function resumeSession() {
+  const p=resumeData(); if (!p) return;
+  const d=p.d;
+  for(const k of resumeKeys) if(Object.prototype.hasOwnProperty.call(d.settings,k)) S.set[k]=d.settings[k];
+  combo=0;
+  ses={queue:p.queue,units:p.units,i:p.i,res:d.res||{},rq:d.rq||{},totalMs:d.totalMs||0,cardMs:0,lockMs:0,limit:0,idleN:d.idleN||0,awayN:d.awayN||0,paused:false,lastTick:Date.now(),shown:'none',done:false,n:d.n,scope:d.scope||null,token:0,aborted:false};
+  show('study'); wake(S.set.awake);
+  ses.numeric=ses.units.length>24;
+  $('#segs').className=ses.numeric?'num':'';
+  $('#segs').innerHTML=ses.numeric?'<span id="segnum"></span>':ses.units.map(u=>'<i data-id="'+esc(u.id)+'"></i>').join('');
+  lastActive=Date.now(); showCard();
+}
+window.addEventListener('pagehide',checkpoint);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)checkpoint();});
 function startSession(n, scope) {
   const q = buildQueue(n, scope);
   if (!q.length) return;
@@ -1533,6 +1577,7 @@ function showCard() {
   stopSpeak();
   const c = ses.queue[ses.i];
   ses.cur = c; ses.pick = null; ses.token++;
+  checkpoint();
   ses.mode = c.s === 3 ? 'judge' : c.s === 2 ? 'fill' : S.set.mode;
   ses.shown = ses.mode === 'cloze' ? 'cloze' : 'none';
   ses.cardMs = 0; ses.lockMs = (c.s >= 2 ? Math.min(S.set.lock, 1) : S.set.lock) * 1000; ses.limit = limitFor(c);
@@ -2332,6 +2377,7 @@ document.addEventListener('keydown', e => {
 /* ---------- done ---------- */
 const mmss = ms => { const s = Math.round(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 function finish() {
+  if (ses.aborted) checkpoint(); else delete S.resume;
   ses.done = true; stopSpeak(); closeNudge(); wake(false); save();
   const all = Object.values(ses.res), res = all.filter(x => x !== 's'), skipped = all.filter(x => x === 's').length;
   const g = res.filter(x => x === 'g').length, m = res.filter(x => x === 'm').length, f = res.filter(x => x === 'f').length;
@@ -2425,7 +2471,7 @@ $('#sheet-body').addEventListener('click', e => {
   if (e.target.id === 'btn-imp') { importBackup($('#bk').value); return; }
   if (e.target.id === 'btn-wipe') {
     if (!wipeArmed) { wipeArmed = true; renderSheet(); setTimeout(() => { wipeArmed = false; if (!$('#sheet').hidden) renderSheet(); }, 4000); }
-    else { wipeArmed = false; S.cards = {}; S.log = {}; S.stars = {}; S.ms = {}; S.slog = {bio:{}, mic:{}}; S.msS = {bio:{}, mic:{}}; S.water = {cups:{}}; S.skipped = {}; S.skipS = {}; S.totalMs = 0; S.milestoneAt = 0; S.milestone = {d: dk(), at: 0}; save(); renderSheet(); renderHome(); }
+    else { wipeArmed = false; delete S.resume; S.cards = {}; S.log = {}; S.stars = {}; S.ms = {}; S.slog = {bio:{}, mic:{}}; S.msS = {bio:{}, mic:{}}; S.water = {cups:{}}; S.skipped = {}; S.skipS = {}; S.totalMs = 0; S.milestoneAt = 0; S.milestone = {d: dk(), at: 0}; save(); renderSheet(); renderHome(); }
   }
 });
 const closeSheet = () => { $('#sheet').hidden = true; wipeArmed = false; };
